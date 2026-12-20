@@ -1,4 +1,5 @@
 import { POSITIONS, formatRub, plural } from '../domain/format'
+import { MANAGER } from '../domain/mock'
 import type { Scenario } from '../domain/scenarios'
 import { PAYMENT } from '../domain/statuses'
 import type { OrderSummary } from '../domain/summary'
@@ -147,14 +148,14 @@ function PayerCard({ order }: { order: Order }) {
 function ManagerCard() {
   return (
     <Card title="Вопросы по заявке" id="manager">
-      <p className="manager__name">Учебный менеджер</p>
-      <p className="muted">Отвечаем в рабочие дни с 9 до 18 по Москве.</p>
+      <p className="manager__name">{MANAGER.name}</p>
+      <p className="muted">{MANAGER.hours}</p>
       <div className="manager__links">
-        <a className="btn btn--ghost" href="mailto:manager@example.com?subject=Заявка%20853933">
-          <Icon name="mail" /> manager@example.com
+        <a className="btn btn--ghost" href={`mailto:${MANAGER.email}?subject=${encodeURIComponent('Заявка 853933')}`}>
+          <Icon name="mail" /> {MANAGER.email}
         </a>
-        <a className="btn btn--ghost" href="tel:+70000000000">
-          <Icon name="phone" /> +7 000 000-00-00
+        <a className="btn btn--ghost" href={MANAGER.phoneHref}>
+          <Icon name="phone" /> {MANAGER.phone}
         </a>
       </div>
     </Card>

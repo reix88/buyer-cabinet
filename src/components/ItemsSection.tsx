@@ -36,7 +36,8 @@ export function ItemsSection({ items, summary, scenario }: Props) {
   return (
     <Card className="items" id="items" title={<>Позиции заявки</>}>
       <p className="items__hint">
-        «В заявке» — как позицию назвали вы, «Предлагаем» — подобранный товар поставщика. Названия могут отличаться, но это одна и та же позиция.
+        Серым — позиция так, как она названа в вашей заявке, под ней жирным — подобранный товар поставщика.
+        Названия могут отличаться, но это одна и та же позиция.
       </p>
 
       {visibleFilters.length > 2 && (
@@ -57,7 +58,7 @@ export function ItemsSection({ items, summary, scenario }: Props) {
 
       <div className="items__head" aria-hidden="true">
         <span>№</span>
-        <span>Позиция</span>
+        <span>Ваша позиция → предложение поставщика</span>
         <span className="num">Кол-во</span>
         <span className="num">Цена</span>
         <span className="num">Сумма</span>
@@ -106,19 +107,33 @@ function ItemRow({ item, shipped }: { item: OrderItem; shipped: boolean }) {
 
       <div className="item__names">
         <p className="item__client">
-          <span className="item__label">В заявке</span>
-          {item.clientName}
+          <span className="item__label">В заявке:</span> {item.clientName}
         </p>
         {!badge ? (
           <p className="item__supplier">
-            <span className="item__label">Предлагаем</span>
-            <span className="item__supplier-name">{item.supplierName}</span>
-            {item.supplierSku && <span className="item__sku">арт. {item.supplierSku}</span>}
+            <Icon name="corner" size={16} />
+            <span>
+              <span className="sr-only">Предлагаем: </span>
+              <span className="item__supplier-name">{item.supplierName}</span>
+              {item.supplierSku && (
+                <span className="item__sku" title="Артикул поставщика">
+                  {item.supplierSku}
+                </span>
+              )}
+            </span>
           </p>
         ) : (
           <p className="item__supplier item__supplier--empty">
-            <Badge tone={badge.tone}>{badge.label}</Badge>
-            {item.note && <span className="item__note">{item.note}</span>}
+            <Icon name="corner" size={16} />
+            <span className="item__empty">
+              <Badge tone={badge.tone}>{badge.label}</Badge>
+              {item.note && <span className="item__note">{item.note}</span>}
+              {item.status === 'question' && (
+                <a className="item__answer" href="#order-title">
+                  Ответить
+                </a>
+              )}
+            </span>
           </p>
         )}
       </div>

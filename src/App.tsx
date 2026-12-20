@@ -6,6 +6,7 @@ import { Sidebar } from './components/Sidebar'
 import { Timeline } from './components/Timeline'
 import { Icon } from './components/ui'
 import rawOrder from './data/order.json'
+import { REPO_URL } from './domain/mock'
 import { applyScenario, getScenario, type ScenarioId } from './domain/scenarios'
 import { findDataIssues, summarize } from './domain/summary'
 import type { Order } from './domain/types'
@@ -53,7 +54,8 @@ export default function App() {
   const handleGoto = (id: ScenarioId, label: string) => {
     changeScenario(id)
     setToast(`«${label}» — отправлено менеджеру (демо)`)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
   }
 
   return (
@@ -94,7 +96,10 @@ export default function App() {
         </div>
 
         <footer className="footer">
-          Прототип. Все реквизиты и документы учебные; счёт не предназначен для оплаты.
+          <span>Прототип. Все реквизиты и документы учебные; счёт не предназначен для оплаты.</span>
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            Исходный код на GitHub
+          </a>
         </footer>
       </main>
 

@@ -42,19 +42,22 @@ export const STAGES: StageDef[] = [
   { id: 'shipped', title: 'Отгрузка', upcoming: 'Передадим заказ в доставку' },
 ]
 
+export type StatusIcon = 'inbox' | 'search' | 'alert' | 'wallet' | 'box' | 'truck'
+
 export interface ProcessingStatusDef {
   stage: Stage
   label: string
   tone: Tone
+  icon: StatusIcon
 }
 
 export const PROCESSING: Record<ProcessingStatus, ProcessingStatusDef> = {
-  received: { stage: 'received', label: 'Заявка получена', tone: 'info' },
-  matching: { stage: 'matching', label: 'Подбираем товары', tone: 'info' },
-  needs_decision: { stage: 'matching', label: 'Нужно ваше решение', tone: 'action' },
-  offer_ready: { stage: 'offer', label: 'Предложение готово', tone: 'action' },
-  assembly: { stage: 'assembly', label: 'Собираем заказ', tone: 'info' },
-  shipped: { stage: 'shipped', label: 'Заказ отгружен', tone: 'success' },
+  received: { stage: 'received', label: 'Заявка получена', tone: 'info', icon: 'inbox' },
+  matching: { stage: 'matching', label: 'Подбираем товары', tone: 'info', icon: 'search' },
+  needs_decision: { stage: 'matching', label: 'Нужно ваше решение', tone: 'action', icon: 'alert' },
+  offer_ready: { stage: 'offer', label: 'Предложение готово', tone: 'action', icon: 'wallet' },
+  assembly: { stage: 'assembly', label: 'Собираем заказ', tone: 'info', icon: 'box' },
+  shipped: { stage: 'shipped', label: 'Заказ отгружен', tone: 'success', icon: 'truck' },
 }
 
 export interface PaymentStatusDef {

@@ -1,4 +1,4 @@
-import type { PaymentStatus, ProcessingStatus, Stage } from './statuses'
+import { PROCESSING, type PaymentStatus, type ProcessingStatus, type Stage, type Tone } from './statuses'
 import type { Order, OrderItem } from './types'
 
 /**
@@ -50,6 +50,8 @@ export interface Scenario {
   next: NextStep
   /** Когда этап был завершён или начат (моковые даты). */
   stageDates: Partial<Record<Stage, string>>
+  /** Уточнение к будущему этапу, если по нему уже что-то известно. */
+  stageNotes?: Partial<Record<Stage, string>>
   history: HistoryEvent[]
   transformItems: (items: OrderItem[]) => OrderItem[]
 }
@@ -109,7 +111,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'matching',
-    tab: 'Подбор 9 из 10',
+    tab: 'Подбор 9/10',
     isSourceData: true,
     processing: 'matching',
     payment: 'awaiting',
@@ -124,6 +126,7 @@ export const SCENARIOS: Scenario[] = [
       actions: [{ kind: 'download' }],
     },
     stageDates: { received: '14 дек', matching: 'с 14 дек' },
+    stageNotes: { offer: 'Счёт на 9 позиций уже готов' },
     history: [H.partial, H.started, H.received],
     transformItems: patchPending({ note: 'Менеджер ищет товар у поставщиков' }),
   },
@@ -146,6 +149,7 @@ export const SCENARIOS: Scenario[] = [
       ],
     },
     stageDates: { received: '14 дек', matching: 'с 14 дек' },
+    stageNotes: { offer: 'Счёт на 9 позиций уже готов' },
     history: [H.question, H.partial, H.started, H.received],
     transformItems: patchPending({
       status: 'question',
@@ -154,7 +158,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'offer',
-    tab: 'Предложение готово',
+    tab: 'Предложение',
     processing: 'offer_ready',
     payment: 'awaiting',
     invoice: 'final',
@@ -195,7 +199,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'assembly',
-    tab: 'Оплачено, сборка',
+    tab: 'Сборка',
     processing: 'assembly',
     payment: 'paid',
     invoice: 'final',
@@ -246,4 +250,11 @@ export function getScenario(id: string | null | undefined): Scenario {
 
 export function applyScenario(order: Order, scenario: Scenario): OrderItem[] {
   return scenario.transformItems(order.items)
+}
+
+/** Оранжевый цвет «нужно действие» — только когда процесс действительно ждёт покупателя. */
+export function processingTone(scenario: Scenario): Tone {
+  if (scenario.next.required) return 'action'
+  const { tone } = PROCESSING[scenario.processing]
+  return tone === 'action' ? 'info' : tone
 }

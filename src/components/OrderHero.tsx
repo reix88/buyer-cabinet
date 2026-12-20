@@ -1,5 +1,6 @@
 import { POSITIONS, formatRub, plural } from '../domain/format'
-import type { Action, Scenario, ScenarioId } from '../domain/scenarios'
+import { ORDER_CREATED } from '../domain/mock'
+import { processingTone, type Action, type Scenario, type ScenarioId } from '../domain/scenarios'
 import { PAYMENT, PROCESSING } from '../domain/statuses'
 import type { OrderSummary } from '../domain/summary'
 import type { Order } from '../domain/types'
@@ -15,10 +16,12 @@ interface Props {
 
 export function OrderHero({ order, scenario, summary, onGoto }: Props) {
   const processing = PROCESSING[scenario.processing]
+  const tone = processingTone(scenario)
   const payment = PAYMENT[scenario.payment]
   const { next } = scenario
   const handled = summary.pricedCount + summary.excludedCount
   const showProgress = scenario.processing === 'received' || summary.openCount > 0
+  const showSum = scenario.invoice !== 'none' && next.actions.some((a) => a.kind === 'download')
 
   return (
     <section className="hero card" aria-labelledby="order-title">
@@ -28,53 +31,82 @@ export function OrderHero({ order, scenario, summary, onGoto }: Props) {
             Заявка № {order.number}
           </h1>
           <p className="hero__meta">
-            от 14 декабря 2026 · {summary.count} {plural(summary.count, POSITIONS)}
+            от {ORDER_CREATED} · {summary.count} {plural(summary.count, POSITIONS)}
           </p>
         </div>
-        <div className="hero__badges">
-          <span className="hero__badge-row">
-            <span className="hero__badge-label">Заявка</span>
-            <Badge tone={processing.tone}>{processing.label}</Badge>
-          </span>
-          <span className="hero__badge-row">
-            <span className="hero__badge-label">Оплата</span>
-            <Badge tone={payment.tone}>{payment.label}</Badge>
-          </span>
+        <dl className="hero__badges">
+          <div className="hero__badge-row">
+            <dt>Заявка</dt>
+            <dd>
+              <Badge tone={tone}>{processing.label}</Badge>
+            </dd>
+          </div>
+          <div className="hero__badge-row">
+            <dt>Оплата</dt>
+            <dd>
+              <Badge tone={payment.tone}>{payment.label}</Badge>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="hero__status">
+        <span className={`hero__icon hero__icon--${tone}`} aria-hidden="true">
+          <Icon name={processing.icon} size={22} />
+        </span>
+        <div className="hero__status-text">
+          <h2 className="hero__headline">{scenario.headline}</h2>
+          <p className="hero__text">{scenario.description}</p>
+
+          {showProgress && (
+            <div className="progress">
+              <div
+                className="progress__bar"
+                role="progressbar"
+                aria-label="Обработано позиций"
+                aria-valuemin={0}
+                aria-valuemax={summary.count}
+                aria-valuenow={handled}
+              >
+                <span style={{ width: `${(handled / summary.count) * 100}%` }} />
+              </div>
+              <span className="progress__label">
+                Обработано {handled} из {summary.count}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
-      <h2 className="hero__headline">{scenario.headline}</h2>
-      <p className="hero__text">{scenario.description}</p>
-
-      {showProgress && (
-        <div className="progress" aria-label={`Обработано ${handled} из ${summary.count} позиций`}>
-          <div className="progress__bar">
-            <span style={{ width: `${(handled / summary.count) * 100}%` }} />
-          </div>
-          <span className="progress__label">
-            Обработано {handled} из {summary.count} {plural(summary.count, POSITIONS)}
-          </span>
-        </div>
-      )}
-
       <div className={`next ${next.required ? 'next--required' : ''}`}>
-        <div className="next__icon">
+        <div className="next__icon" aria-hidden="true">
           <Icon name={next.required ? 'alert' : 'info'} size={20} />
         </div>
         <div className="next__body">
           <p className="next__kicker">{next.required ? 'Нужно ваше действие' : 'Что дальше'}</p>
           <p className="next__title">{next.title}</p>
           <p className="next__text">{next.text}</p>
-          {scenario.invoice !== 'none' && next.actions.some((a) => a.kind === 'download') && (
-            <p className="next__sum">
-              {summary.isFinal ? 'К оплате' : 'По счёту'}: <strong>{formatRub(summary.pricedTotalKopecks)}</strong>
-            </p>
-          )}
-          {next.actions.length > 0 && (
-            <div className="next__actions">
-              {next.actions.map((action) => (
-                <ActionButton key={actionKey(action)} action={action} scenario={scenario} order={order} onGoto={onGoto} />
-              ))}
+          {(showSum || next.actions.length > 0) && (
+            <div className="next__footer">
+              {showSum && (
+                <p className="next__sum">
+                  <span>{summary.isFinal ? 'К оплате' : 'По счёту'}</span>
+                  <strong>{formatRub(summary.pricedTotalKopecks)}</strong>
+                </p>
+              )}
+              {next.actions.length > 0 && (
+                <div className="next__actions">
+                  {next.actions.map((action) => (
+                    <ActionButton
+                      key={action.kind === 'download' ? 'download' : action.to}
+                      action={action}
+                      scenario={scenario}
+                      order={order}
+                      onGoto={onGoto}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -82,8 +114,6 @@ export function OrderHero({ order, scenario, summary, onGoto }: Props) {
     </section>
   )
 }
-
-const actionKey = (a: Action) => (a.kind === 'download' ? 'download' : a.to)
 
 function ActionButton({
   action,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import rawOrder from '../data/order.json'
 import { formatRub, parseEtaDays, plural, POSITIONS } from './format'
-import { SCENARIOS, applyScenario, getScenario } from './scenarios'
+import { SCENARIOS, applyScenario, getScenario, processingTone } from './scenarios'
 import { findDataIssues, summarize } from './summary'
 import type { Order } from './types'
 
@@ -64,6 +64,19 @@ describe('демо-сценарии', () => {
     for (const s of SCENARIOS) {
       for (const a of s.next.actions) if (a.kind === 'goto') expect(ids.has(a.to)).toBe(true)
     }
+  })
+
+  it('оранжевый «нужно действие» — только когда процесс ждёт покупателя', () => {
+    for (const s of SCENARIOS) {
+      expect(processingTone(s) === 'action').toBe(s.next.required)
+    }
+  })
+
+  it('обработка и оплата — независимые статусы: счёт есть уже во время подбора', () => {
+    const s = getScenario('matching')
+    expect(s.processing).toBe('matching')
+    expect(s.payment).toBe('awaiting')
+    expect(s.invoice).toBe('partial')
   })
 
   it('исходные данные не мутируются', () => {

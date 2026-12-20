@@ -22,7 +22,7 @@ export function Timeline({ scenario }: { scenario: Scenario }) {
               ? status.label
               : state === 'done'
                 ? (date ?? 'Готово')
-                : stage.upcoming
+                : (scenario.stageNotes?.[stage.id] ?? stage.upcoming)
 
           return (
             <li key={stage.id} className={`step step--${state}`} aria-current={state === 'current' || state === 'blocked' ? 'step' : undefined}>
@@ -31,7 +31,9 @@ export function Timeline({ scenario }: { scenario: Scenario }) {
               </span>
               <span className="step__text">
                 <span className="step__title">{stage.title}</span>
-                <span className="step__sub">{sub}</span>
+                <span className={`step__sub ${state === 'upcoming' && scenario.stageNotes?.[stage.id] ? 'step__sub--note' : ''}`}>
+                  {sub}
+                </span>
               </span>
             </li>
           )
